@@ -134,7 +134,7 @@ async function summarizeWithOpenAI(transcript) {
           { role: "user", content: `Расшифровка встречи:\n\n${transcript}` },
         ],
       }),
-      signal: AbortSignal.timeout(60_000),
+      signal: AbortSignal.timeout(55_000),
     });
   } catch (cause) {
     const timedOut = cause.name === "TimeoutError" || cause.name === "AbortError";
@@ -216,6 +216,44 @@ async function serveStatic(request, response, pathname) {
   }
 }
 
+async function handleSummarize(request, response) {
+  if (request.method !== "POST") {
+    response.writeHead(405, { Allow: "POST" });
+    response.end("Метод запроса не поддерживается.");
+    return;
+  }
+
+  try {
+    const body = await readJson(request);
+    const transcript = typeof body.transcript === "string" ? body.transcript.trim() : "";
+
+    if (!transcript) {
+      sendJson(response, 400, { error: "Введите текст встречи перед обработкой." });
+      return;
+    }
+    if (transcript.length > maxTranscriptLength) {
+      sendJson(response, 413, { error: "Текст слишком длинный. Используйте до 30 000 символов." });
+      return;
+    }
+
+    const result = await summarizeWithOpenAI(transcript);
+    sendJson(response, 200, result);
+  } catch (error) {
+    if (error.status === 413) {
+      sendJson(response, 413, { error: error.message });
+      return;
+    }
+    if (error.status === 400) {
+      sendJson(response, 400, { error: error.message });
+      return;
+    }
+    console.error("Ошибка обработки встречи:", error);
+    sendJson(response, error.status || 500, {
+      error: error.message || "Не удалось обработать встречу. Повторите попытку.",
+    });
+  }
+}
+
 const server = http.createServer(async (request, response) => {
   let url;
   try {
@@ -225,36 +263,8 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
-  if (request.method === "POST" && url.pathname === "/api/summarize") {
-    try {
-      const body = await readJson(request);
-      const transcript = typeof body.transcript === "string" ? body.transcript.trim() : "";
-
-      if (!transcript) {
-        sendJson(response, 400, { error: "Введите текст встречи перед обработкой." });
-        return;
-      }
-      if (transcript.length > maxTranscriptLength) {
-        sendJson(response, 413, { error: "Текст слишком длинный. Используйте до 30 000 символов." });
-        return;
-      }
-
-      const result = await summarizeWithOpenAI(transcript);
-      sendJson(response, 200, result);
-    } catch (error) {
-      if (error.status === 413) {
-        sendJson(response, 413, { error: "Размер запроса превышает допустимый лимит." });
-        return;
-      }
-      if (error.status === 400) {
-        sendJson(response, 400, { error: error.message });
-        return;
-      }
-      console.error("Ошибка обработки встречи:", error);
-      sendJson(response, error.status || 500, {
-        error: error.message || "Не удалось обработать встречу. Повторите попытку.",
-      });
-    }
+  if (url.pathname === "/api/summarize") {
+    await handleSummarize(request, response);
     return;
   }
 
@@ -273,4 +283,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { server, validateResult, parseModelJson };
+module.exports = { server, handleSummarize, validateResult, parseModelJson };
