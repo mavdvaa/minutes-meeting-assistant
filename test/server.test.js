@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { server, validateResult } = require("../server");
+const { server, validateResult } = require("../app-server");
 
 async function listen() {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));

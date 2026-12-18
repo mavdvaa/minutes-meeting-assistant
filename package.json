@@ -5,8 +5,8 @@
   "description": "A polished Node.js web app that summarizes meetings and extracts action items.",
   "type": "commonjs",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
+    "start": "node app-server.js",
+    "dev": "node --watch app-server.js",
     "test": "node --test"
   },
   "engines": {
