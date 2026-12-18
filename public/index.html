@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5ef">
+  <meta name="description" content="Minutes AI превращает расшифровку встречи в резюме и понятный список задач.">
+  <title>Minutes — резюме встреч и задачи</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Minutes — на главную">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span>Minutes</span>
+      </a>
+      <span class="topbar-label">Meeting assistant</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Умные протоколы встреч</p>
+          <h1>Из разговоров — в <em>ясные действия.</em></h1>
+          <p class="intro">Вставьте расшифровку встречи, и Minutes выделит главное и превратит договорённости в список задач.</p>
+        </div>
+
+        <div class="meeting-card">
+          <form id="meeting-form" novalidate aria-busy="false">
+            <div class="field-heading">
+              <label for="transcript">Текст встречи</label>
+              <span id="char-count">0 / 30 000</span>
+            </div>
+            <textarea
+              id="transcript"
+              name="transcript"
+              rows="8"
+              maxlength="30000"
+              placeholder="Вставьте сюда расшифровку или заметки с встречи..."
+              aria-describedby="validation"
+            ></textarea>
+            <p id="validation" class="validation" hidden>
+              Введите текст встречи — пустая расшифровка не может быть обработана.
+            </p>
+            <div class="form-footer">
+              <div id="loader" class="loader" role="status" hidden>
+                <span class="spinner"></span>
+                Анализируем встречу
+              </div>
+              <button id="submit-button" class="submit-button" type="submit">
+                <span id="button-label">Создать резюме</span>
+                <span class="button-arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="error-box" class="error-box" aria-live="polite" hidden>
+        <div class="error-icon" aria-hidden="true">!</div>
+        <div>
+          <h2>Не удалось обработать текст</h2>
+          <p id="error-text"></p>
+        </div>
+        <button id="retry-button" type="button">Повторить</button>
+      </section>
+
+      <section id="results" class="results" aria-live="polite" hidden>
+        <div class="result-heading">
+          <div>
+            <p class="section-kicker">Результат обработки</p>
+            <h2>Итоги встречи</h2>
+          </div>
+          <span class="ready-badge"><span></span> Готово</span>
+        </div>
+
+        <div class="result-grid">
+          <article class="summary-card">
+            <div class="card-label">
+              <span class="card-index">01</span>
+              Краткое резюме
+            </div>
+            <p id="summary-text"></p>
+          </article>
+
+          <article class="tasks-card">
+            <div class="card-label">
+              <span class="card-index">02</span>
+              Задачи
+              <span id="task-count" class="task-count">0</span>
+            </div>
+            <div id="task-list"></div>
+            <div id="no-tasks" class="no-tasks" hidden>
+              <span>✓</span>
+              <div>
+                <strong>Задач не обнаружено</strong>
+                <p>На встрече не обсуждалось конкретных действий, которые нужно выполнить.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Minutes AI</span>
+      <span>Резюме встреч · Умные задачи</span>
+    </footer>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
